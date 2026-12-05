@@ -1,113 +1,207 @@
-## Guide to use our web application (End User Guide)
+# Make Me Laugh – Personalised Joke Generator
 
-This section will provide a step by step guide on how to use the web application. To access to the web app online, they will need to use this ip address http://159.89.201.35/
+**Make Me Laugh** is a Flask web app that generates **personalised jokes** about any keyword you type. It asks OpenAI GPT‑3.5 for a batch of jokes tailored to the user's profile, then scores them with a **fine‑tuned BERT humour model** and shows the 5 best. Users rate each joke, and the ratings are stored for research. This is the Monash Final Year Project (FYP) version.
 
-#### 1. First page - Login/Signup
+![Jokes generated for a keyword, ready to rate](images/result_page.png)
 
-This is the first page of the web app. Users can choose to login or signup by clicking the button shown. First time users are required to sign up an account first before login. 
+---
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/first_page.png "first_page screenshot")
+## 1. What it does
 
-#### 2. Signup
+1. **Sign up / log in.** Users create a profile with age, gender, country, favourite comedian (optional) and personality type.
+2. **Enter a keyword**, e.g. *school*, *Monash* or *parenting*.
+3. **GPT generates 7 jokes.** The prompt is personalised, for example: *"Create 7 humorous and relatable jokes about {keyword}, suitable for a {age} years old {gender} in {country}, with a touch of humor inspired by {fav_comedian}'s style."*
+4. **BERT ranks them.** A fine-tuned BERT model (`bert_model/`) predicts a humour score for each joke, and the **top 5** are shown.
+5. **Rate the jokes.** Users score each joke on **funny**, **offensive** and **surprise** levels and on whether it reflects reality. Ratings are saved to SQLite with the BERT score so they can be compared.
+6. **Additional jokes (annotation task).** A fixed set of 15 jokes (`fixed_jokes.json`) that every participant rates, so the results are comparable across users.
+7. **Visualisation.** The home page shows charts from the collected data: keyword frequencies, rating correlations and ratings by personality type.
+8. **Admin mode.** Logging in as `admin` lets you view the users and jokes tables and delete entries.
 
-If users clicked on the ‘Signup’ button in the previous page, they will be led to this signup page. Users need to put in information requested in the sign up page. Once all information is filled up, users need to click on the ‘Signup’ button to sign up this account with the info given. 
+### Walkthrough
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/signup_page.png "signup_page screenshot")
+#### 1. First page: log in or sign up
+First-time users sign up first. Returning users log in.
 
-If users found out that they already have an account, users can click on the ‘Login’ text at the bottom to proceed to the login page. 
+![First page](images/first_page.png)
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/signup_button.png "signup_button screenshot")
+#### 2. Sign up
+Fill in the requested details and click **Signup**. If you already have an account, click **Login** at the bottom.
 
-#### 3. Login
+![Signup page](images/signup_page.png)
 
-Users are required to login first. They will need to input their username and password they provided during signup. 
+![Signup button](images/signup_button.png)
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/login_page.png "login_page screenshot")
+#### 3. Log in
+Enter the username and password you chose during sign-up.
 
-If a wrong username or password is given, an error message will pop up at the top of the page, and users need to re-enter their username and password. 
+![Login page](images/login_page.png)
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/login_error_msg.png "login_error_msg screenshot")
+A wrong username or password shows an error message at the top of the page.
 
-#### 4. Enter Keyword
+![Login error message](images/login_error_msg.png)
 
-Users can enter a keyword to generate a joke related to the keyword entered. After entering the keyword, users need to press the ‘Generate Joke’ button to get the jokes. If users want to quit from the web app, users can click on the ‘Exit’ button to get back to the first page. 
+#### 4. Enter a keyword
+Type at least one word, then click **Generate Joke**. **Exit** returns to the first page. **Additional Jokes** opens the fixed-joke annotation task.
 
-*(Note: Please ignore the ‘Additional Jokes’ button, that’s for the joke annotation task)*
+![Main page without keyword](images/main_wo_keyword.png)
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/main_wo_keyword.png "main_wo_keyword screenshot")
+![Main page with keyword](images/main_with_keyword.png)
 
-Users must at least input a word into the black field to generate jokes. 
+#### 5. Rate the jokes
+You get the 5 highest-rated jokes for your keyword. Rate each on funny, offensive, surprise and reality, then click **Submit**. Click **Generate another joke** to try a new keyword, or **Exit** to leave.
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/main_with_keyword.png "main_with_keyword screenshot")
+![Result page](images/result_page.png)
 
-#### 5. Rate Jokes
+![Result page buttons](images/result_page_buttons.png)
 
-Users will receive 5 jokes related to the keyword entered. Users can give rating to the jokes, rating including the funny level of the joke, offensive level, surprise level, and can they relate the joke to the reality (reality representation). 
+#### 6. Insights from collected ratings
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/result_page.png "result_page screenshot")
+| Keyword frequencies | Ratings correlation |
+|---|---|
+| ![Keyword frequencies](static/keyword_frequencies.png) | ![Ratings correlation](static/ratings_correlation.png) |
 
-To submit the feedback/rating, users need to click on the ‘Submit’ button at the bottom of the page. If users want to get other jokes, users can click on the ‘Generate another joke’ button, this will lead the users to the previous page. Else if users want to quit, users can click on the ‘Exit’ button. 
+| Funny vs. personality | Offensive vs. personality | Surprise vs. personality |
+|---|---|---|
+| ![Funny by personality](static/funny_personality.png) | ![Offensive by personality](static/offensive_personality.png) | ![Surprise by personality](static/surprise_personality.png) |
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/result_page_buttons.png "result_page_buttons screenshot")
+---
 
+## 2. Project structure
 
-___
+```
+FYP_MakeMeLaugh/
+├── myApp.py              # Flask app: all routes (login, signup, home, result, participants, admin)
+├── chatgpt.py            # Calls OpenAI gpt-3.5-turbo and splits the reply into a list of jokes
+├── bert_model.py         # Loads the fine-tuned BERT model, scores jokes, picks the top 5
+├── bert_model/
+│   └── finalcheckpoint.ckpt/   # Saved TensorFlow/Keras BERT model (stored with Git LFS, ~440 MB)
+├── db_user.py            # SQLite helpers for the `users` table
+├── db_joke.py            # SQLite helpers for the `jokes` (ratings) table
+├── database.db           # SQLite database file
+├── fixed_jokes.json      # 15 fixed jokes for the "Additional Jokes" annotation task
+├── templates/            # Jinja2 HTML pages
+│   ├── first.html        #   landing page
+│   ├── signup.html / login.html
+│   ├── home.html         #   keyword input + visualisations
+│   ├── result.html       #   top-5 jokes + rating form
+│   ├── participants.html #   fixed-joke annotation task
+│   ├── admin_options.html / database.html   # admin pages
+├── static/               # GIFs, sound, and visualisation PNGs used by the pages
+├── images/               # Screenshots used in this README
+├── requirements.txt      # Pinned Python dependencies
+├── runtime.txt           # Python version (3.9.13) for Heroku-style hosts
+├── Procfile              # `web: gunicorn myApp:app` (Heroku)
+├── app.yaml              # Google App Engine (flexible) config
+└── Dockerfile            # Container build
+```
 
+### How a request flows
 
-## Guide to set up and run our web application (Technical Guide)
+```
+keyword ──► myApp.result()
+              ├─ db_user.get_user_info_by_username()   → age, gender, country, favourite comedian
+              ├─ chatgpt(prompt)                        → 7 jokes from gpt-3.5-turbo
+              ├─ bert_model.bert_rating(jokes)          → humour score per joke
+              ├─ bert_model.top_5_jokes(...)            → best 5 shown in result.html
+              └─ on Submit: db_joke.insert_joke(...)    → ratings saved to database.db
+```
 
-#### 1. Clone project to local repository
+### Database tables
 
-To clone the project to local repository, use command 
-git clone https://github.com/TohXiaoYing/MakeMeLaugh.git
+| Table | Columns |
+|---|---|
+| `users` | `username` (PK), `password`, `age`, `gender`, `country`, `fav_comedian`, `personality` |
+| `jokes` | `joke_id` (PK), `joke`, `keyword`, `BERT_rating`, `user_rating_funny`, `user_rating_offensive`, `user_rating_surprise`, `user_rating_reality_rep`, `username` (FK → users) |
 
-However, this repo contains some large files. In order to push to GitHub, please use the Git Large File Storage (LFS) system. More information about LFS and its setup: https://git-lfs.com/
+---
 
+## 3. Setup and usage
 
-#### 2. Set up virtual environment
+### Prerequisites
 
-Virtual environments are very helpful and important for us to install only libraries needed for this project and make sure they don’t mess up with the main one. Besides, it is easier to identify necessary libraries needed for the project by using “pip list” in terminal code.
+- **Python 3.9** (TensorFlow 2.13 in `requirements.txt` supports Python 3.8–3.11)
+- **Git LFS**, to download the BERT model weights: <https://git-lfs.com/>
+- An **OpenAI API key**: <https://platform.openai.com/api-keys>
 
-How to create and activate virtual environment:
-1. Install virtual environment - `pip install virtualenv`
+### 1. Clone the repo and download the model
 
-2. Create virtual environment **virtualenv [environmentname]** - `virtualenv myenv`
+```bash
+git lfs install
+git clone https://github.com/RachelToh2901/FYP_MakeMeLaugh.git
+cd FYP_MakeMeLaugh
+git lfs pull
+```
 
-3. Activate virtual environment **[environmentname]\Scripts\activate**
-    - Windows - `myenv\Scripts\activate`
-    - Mac - `source ./myenv/bin/activate`
+If `bert_model/finalcheckpoint.ckpt/variables/variables.data-00000-of-00001` is only a few hundred bytes, the LFS download didn't happen. Run `git lfs pull` again.
 
-4. Deactivate virtual environment - `deactivate`
+### 2. Create a virtual environment and install dependencies
 
-Once activate, you will see your virtual env at the terminal in bracket ().
-If deactivated, the bracket will disappear.
+```bash
+python -m venv myenv
+# Windows
+myenv\Scripts\activate
+# macOS / Linux
+source myenv/bin/activate
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/virtualenv.png "virtualenv screenshot")
+pip install -r requirements.txt
+```
 
+Use `pip list` to check that everything installed. Run `deactivate` to leave the environment.
 
-#### 3. Install libraries/packages
+![Virtual environment](images/virtualenv.png)
 
-All the libraries or packages needed for this project are listed in **requirements.txt**. Install them using the command `pip install -r requirements.txt`. **Remember to do the installation in the virtual environment.**
+![pip list](images/pip_list.png)
 
-After installation, you can use command `pip list` to check whether the libraries are installed correctly. 
+### 3. Create a `.env` file
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/pip_list.png "pip list screenshot")
+Create a file called `.env` in the project root:
 
+```env
+OPEN_AI_KEY=your-openai-api-key
+SECRET_KEY=any-long-random-string
+```
 
-#### 4. Create .env file
+- `OPEN_AI_KEY` is read by `chatgpt.py` and `myApp.py` (loaded with `python-dotenv`).
+- `SECRET_KEY` is used by Flask to sign session cookies.
 
-This project required GPT to generate jokes. Generate an OpenAI API key from the OpenAI website, then put the API key in this .env file. 
+`.env` is listed in `.gitignore`. Never commit your API key.
 
-If you have created your own account in OpenAI, you can generate your own key, then you can run chatgpt through API. Can refer to this link to see how to generate your own API key: https://www.howtogeek.com/885918/how-to-get-an-openai-api-key/
-This OpenAI API key is used in the chatgpt.py python file. The library `python-dotenv` is used to load values from a .env file. 
+![load_dotenv](images/load_dotenv.png)
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/load_dotenv.png "load_dotenv screenshot")
+### 4. Run the app
 
+```bash
+python myApp.py
+```
 
-#### 5. Run myApp.py
+Open the address printed in the terminal, usually <http://127.0.0.1:5000>. Press `Ctrl+C` to stop the server.
 
-This file contains the Flask command. To start the web application, run the command python myApp.py in the terminal. Then you will see the output shown as below. `Ctrl+click` on the ip address given or copy paste it to the web browser to run the app. To stop the web app from running, just type `Ctrl+C` in the terminal. 
+![Running myApp.py](images/python_myApp.png)
 
-![alt text](https://github.com/TohXiaoYing/MakeMeLaugh/blob/main/images/python_myApp.png "python myApp screenshot")
+### 5. Use it
 
+- Sign up for an account, log in, type a keyword and rate the jokes. See the walkthrough above.
+- Log in as **`admin`** to reach **Admin Options**. From there, **Check Database** lets you view or delete users and joke ratings, and **Use as Normal User** opens the joke generator.
 
+### Resetting the database (optional)
+
+`database.db` already contains the tables. To start from empty tables, uncomment `delete_table()` and `create_table()` at the bottom of `db_user.py` and `db_joke.py`, then run each file once:
+
+```bash
+python db_user.py
+python db_joke.py
+```
+
+`db_user.create_table()` also creates a default `admin` user. Change its password before you deploy.
+
+### Deployment
+
+- **Heroku-style hosts:** `Procfile` + `runtime.txt` (`gunicorn myApp:app`).
+- **Google App Engine (flexible):** `gcloud app deploy` with `app.yaml`.
+- **Docker:**
+  ```bash
+  docker build -t makemelaugh .
+  docker run -p 5000:5000 --env-file .env makemelaugh
+  ```
+  The `Dockerfile` installs the latest `openai` package, but `chatgpt.py` uses the older `openai.ChatCompletion` API, which only exists in `openai<1.0`. If joke generation fails in Docker, switch the Dockerfile to `pip install -r requirements.txt` (which pins `openai==0.28.0`).
+- Large model files must be pushed with **Git LFS**.
